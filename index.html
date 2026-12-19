@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rehab equipment service list</title>
+<style>
+body{font:17px/1.5 system-ui;color:#123448;background:#f0f6f6;margin:5vh auto;padding:1em;max-width:760px}
+small{letter-spacing:.14em;color:#12675f}h1{line-height:1.1}
+form,article{background:white;padding:22px;border-radius:14px;margin:14px 0;box-shadow:0 3px 15px #15334809}
+form{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+input,button{font:inherit;border-radius:7px;padding:10px}
+input{display:block;width:100%;box-sizing:border-box;border:1px solid #82a2ae}
+button{background:#07665e;color:white;border:none;cursor:pointer;align-self:end}
+article{border-left:5px solid #159989;overflow-wrap:anywhere;white-space:pre-line}
+article button{display:block;margin-top:12px;background:#854039;font-size:14px}
+@media print{form,button,aside{display:none!important}body{background:white;margin:0}article{break-inside:avoid;box-shadow:none;border-bottom:1px solid #aaa}}
+</style>
+<main><small>PHYSIOTHERAPY</small><h1>Rehab equipment service list</h1>
+<aside>Enter the next service date from your maintenance register. Entries clear on reload. Avoid personal identifiers.</aside>
+<form autocomplete="off"><label>Equipment<input required type="text" ></label><label>Asset code<input required type="text" ></label><label>Service due<input required type="date" ></label><button>Add entry</button></form>
+<section aria-live="polite"></section>
+<button id="print" hidden onclick="window.print()">Print / Save PDF</button></main>
+<script>
+const form=document.querySelector('form'), list=document.querySelector('section'), printBtn=document.querySelector('#print')
+form.onsubmit=e=>{
+ e.preventDefault()
+ const values=Array.from(form.querySelectorAll('input'),i=>i.value.trim())
+ if(values.includes(''))return alert('Complete each field.')
+ const [equipment,asset,due]=values
+ const now=new Date()
+ const today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())
+ const days=(Date.parse(due)-today)/86400000
+ const status=days<0?'Overdue by '+(-days)+' d':days===0?'Due today':'Due in '+days+' d'
+ const summary=status+' · '+due+'\n'+equipment+' · '+asset
+ const card=document.createElement('article'),remove=document.createElement('button')
+ card.textContent=summary
+ remove.textContent='Remove'
+ remove.onclick=()=>{card.remove();printBtn.hidden=!list.childElementCount}
+ card.append(remove)
+ list.append(card)
+ printBtn.hidden=false
+ form.reset()
+ form.elements[0].focus()
+}
+</script></html>
